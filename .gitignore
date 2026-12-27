@@ -15,3 +15,15 @@ __pycache__/
 acquisition-report-*.json
 acquired-*/
 .acquire-*/
+
+# 本地的材料、图库和渲染结果
+/work/
+/outputs/
+**/delivery/
+**/visual-library/
+**/unified_source.md
+**/source_manifest.json
+**/asset_manifest.json
+**/deep_note.md
+**/workflow.json
+**/.ocr

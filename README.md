@@ -1,282 +1,67 @@
-# Video Study Pipeline
+# Video Study Pipeline · 知识重建
 
-<div align="center">
+从视频、课件和笔记中提取带出处的材料，补足理解所需的前提，写成一篇可以连续阅读、随时回查的文章。
 
-## 把收藏夹里的长视频，变成真正看得完的学习笔记
+[知识重建入口](technical-learning-notes-router/SKILL.md) · [视频采集](video-study-pipeline/references/source-acquisition.md) · [工作流程](technical-learning-notes-router/references/workflow.md) · [MIT 许可](LICENSE)
 
-粘贴一个 B 站或 YouTube 链接，得到图文并茂、可以搜索、还能随时跳回原片核对的学习页面。
+## 工作方式
 
-![Agent Skill](https://img.shields.io/badge/Agent%20Skill-video--study--pipeline-0f766e)
-![Input](https://img.shields.io/badge/Input-Bilibili%20%7C%20YouTube%20%7C%20Text-b45309)
-![Output](https://img.shields.io/badge/Output-HTML%20%7C%20PDF%20%7C%20Presentation-1d4ed8)
-![Local First](https://img.shields.io/badge/Delivery-Local--first-334155)
-[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b)](LICENSE)
+| 阶段 | 处理内容 | 可复核的结果 |
+|---|---|---|
+| 提取 | 分别读取视频、截图、文稿和演示文档 | 保留时间、物理页、段落或图像位置 |
+| 核对 | 检查字幕覆盖、识别错误、异议与版本差异 | 分清材料缺失和讲解省略 |
+| 判断 | 针对读者基础选择前移、解释、推导或核实 | [补充依据与边界](technical-learning-notes-router/references/editorial-review.md) |
+| 重建 | 组织章节、推理过程、图表和可复现的操作 | 一份正文与关联素材 |
+| 验收 | 核对证据，顺读段落，检查版面和链接 | [成稿检查](technical-learning-notes-router/references/quality-checklist.md) |
+| 交付 | 从同一份正文导出需要的格式 | 默认提供离线 HTML 和打印 PDF |
 
-[查看效果](#实际效果) · [30 秒上手](#30-秒发起第一次解读) · [常用指令](#常用指令)
+这是一套供智能体执行的 Skill。模型负责看图、查证、讲解、选图与通读。脚本负责文件解析、来源定位、结构检查和本地渲染。单独运行提取器不会自动生成完整文章。
 
-</div>
+## 安装
 
-> 稍后再看越存越多，但一两个小时的视频总抽不出时间看完？先读一份结构清楚的图文笔记；遇到重要或没看懂的地方，再一键回到对应视频片段。
+将仓库中的两个 Skill 目录一起装到同一技能根目录。已安装旧版时先保留本地定制，再同步更新两个目录。旧的视频入口继续支持字幕、回看和演示。
 
-## 你可能正需要它
-
-- 收藏了公开课、访谈或知识视频，却一直没有时间完整观看。
-- 看完视频很快就忘，希望留下以后能搜索、复习和批注的笔记。
-- 技术视频里有公式、代码、架构和对比关系，只看几条摘要根本不够。
-- 不想盲信总结，需要随时回到原片确认上下文。
-
-Video Study Pipeline 不是把视频压缩成几条结论。它会重新组织论证、例子和边界条件，并把关键画面、关系图、表格、公式或代码放到真正需要的位置。
-
-## 实际效果
-
-<p align="center">
-  <img src="docs/images/overview.webp" alt="视频学习笔记首页，展示标题、核心观点、时长和阅读入口" width="100%">
-</p>
-
-<p align="center"><sub>先用一屏判断这个视频值不值得精读，再进入正文或返回原片。</sub></p>
-
-<table>
-  <tr>
-    <td width="50%">
-      <img src="docs/images/reading.webp" alt="图文学习笔记正文，包含章节目录、正文、关键画面和结构图">
-      <br><sub><b>图文精读</b>：正文、关键画面和结构图在同一条阅读路径里。</sub>
-    </td>
-    <td width="50%">
-      <img src="docs/images/player.webp" alt="原片回溯播放器，支持倍速、跳转、全屏与专注模式">
-      <br><sub><b>原片回溯</b>：看不懂或想确认时，直接播放对应片段。</sub>
-    </td>
-  </tr>
-</table>
-
-## 30 秒发起第一次解读
-
-### 1. 安装 Skill
-
-在终端运行：
-
-```bash
-python3 \
-  "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
-  --repo cdy1206/video-study-pipeline \
-  --path video-study-pipeline \
-  --method git
+```sh
+git clone https://github.com/cdy1206/video-study-pipeline.git
+cd video-study-pipeline
+mkdir -p "$HOME/.codex/skills"
+cp -R technical-learning-notes-router video-study-pipeline "$HOME/.codex/skills/"
 ```
 
-### 2. 粘贴视频链接
+使用 Python 3.11 环境准备本地工具。让智能体使用能找到这些依赖的 Python 与 PATH。
 
-重新打开一个 Codex 任务，发送：
-
-```text
-使用 $video-study-pipeline 解读这个视频，只输出 HTML：
-https://www.bilibili.com/video/BVxxxxxxxxxx
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 -m playwright install chromium
 ```
 
-B 站普通链接、BV 号和“稍后再看”链接都可以直接粘贴。
+| 所需能力 | 额外依赖 |
+|---|---|
+| 本地 HTML、PDF 和飞书预备稿 | Pandoc 3，Chromium，支持正文语言的字体 |
+| Office 文档与幻灯片 | LibreOffice，命令 `soffice` |
+| 图片文字识别 | macOS Swift 与 Vision，或安装中文语言包的 Tesseract。可直接人工核图 |
+| 在线视频与音频 | yt-dlp、FFmpeg、ffprobe。无可用字幕时还需已配置的转写工具。内置适配可调用本地 OpenAI Whisper CLI 与已缓存的模型 |
+| 飞书 | 转换 SVG 需要 rsvg-convert。实际创建或更新文档需要授权的飞书工具 |
+| 视频回看与演示 | [专用渲染流程](video-study-pipeline/SKILL.md)中的工具及可用媒体 |
 
-首次处理 B 站视频，建议先在这台电脑的 Edge、Chrome 或 Firefox 登录并确认能正常播放，再告诉 AI 使用哪个浏览器。客户端需要能在本机运行命令；如果它只在云端运行，请先提供本地视频或字幕。具体操作见 [视频获取说明](video-study-pipeline/references/source-acquisition.md)。
+## 使用
 
-### 3. 打开成品
+在支持 Skill 的智能体里选择 `technical-learning-notes-router`，提供材料并说明读者、范围与交付格式。可以使用本地文件夹、多份资料、哔哩哔哩或 YouTube 单视频链接。只需要时间定位或播放器时可使用 `video-study-pipeline`。
 
-完成后，打开生成的 `.html` 文件即可阅读：
+- **输入与核实**　多份材料保留各自定位。对扫描页、长图和字幕空档回查原件。受限内容或缺失媒体会影响可交付范围。
+- **补充范围**　按需解释是默认行为。可限定只据原文，或允许对关键机制做外部核实。外部资料单独标明来源。
+- **插图**　按[讲解目的与布局](technical-learning-notes-router/references/figures.md)筛选，使用本人有权使用的原图或本地素材库。仓库仅含分类和工具。
+- **格式**　支持单独选择 HTML、PDF、带附件的 Markdown、飞书文档，以及按需制作的回看或演示。飞书导出器只生成本地预备稿，发布和读回是单独步骤。
 
-```text
-~/Downloads/视频解读/<video-id>-<video-title>/<video-title>.html
+## 工作目录与检查
+
+[工作目录协议](technical-learning-notes-router/references/workflow.md)说明了采集、写稿、检查和导出的命令。`workflow.json` 关联来源、读者问题、补充决定、衔接理由与成品版本。成稿结构由 [JSON Schema](technical-learning-notes-router/assets/workflow.schema.json) 校验。未填写的初始记录不能直接通过成稿检查。
+
+```sh
+python3 video-study-pipeline/scripts/acquire_video.py --doctor --output ./work/doctor
+python3 -m unittest discover -s video-study-pipeline/scripts -p 'test_acquire_video.py'
 ```
 
-这一步只是**发起任务**需要约 30 秒；实际生成时间会随视频时长、内容密度和所选输出而变化。
-
-## 最终能得到什么
-
-### HTML：最适合日常学习
-
-- 把视频重写成连贯的图文文章，而不是逐句转述。
-- 重要画面、关系图、表格、公式和代码出现在对应正文旁边。
-- 支持目录、全文搜索、书签、阅读进度和本地个人笔记。
-- 点击重点内容即可回到原片对应位置。
-- 本地播放器支持前后 10 秒、倍速、音量、全屏和专注模式。
-
-### PDF：适合打印和归档
-
-- 保留正文中的图片、图表、公式和章节结构。
-- 适合平板批注、打印复习或长期保存。
-- 只有明确要求 PDF 时才会生成。
-
-### Presentation：适合汇报和录屏
-
-- 输出 16:9 的网页演示页。
-- 根据内容重新组织场景和视觉节奏，不是把长文章机械分页。
-- 适合课堂分享、读书会和复习汇报。
-
-三种成品可以单独选择，也可以组合生成。
-
-## 常用指令
-
-不需要记参数，直接用自然语言说明想要什么。
-
-### 平时阅读：只要 HTML
-
-```text
-使用 $video-study-pipeline 解读这个 B 站视频，只输出 HTML。
-<video-url>
-```
-
-### 阅读并保存：HTML + PDF
-
-```text
-使用 $video-study-pipeline 深度解读这个视频，输出 HTML + PDF。
-<video-url>
-```
-
-### 准备分享：只要 Presentation
-
-```text
-使用 $video-study-pipeline 解读这个视频，只输出 Presentation。
-<video-url>
-```
-
-### 想自己决定风格和输出
-
-```text
-使用 $video-study-pipeline 解读这个视频，我要自己选择全部选项。
-请在真正需要决定时再问我，不要一次问完。
-<video-url>
-```
-
-## 为什么它不只是“视频摘要”
-
-| 普通摘要 | Video Study Pipeline |
-| --- | --- |
-| 只保留几条结论 | 保留论证、例子、反例和适用边界 |
-| 文字和画面分离 | 关键画面、图表和公式放在对应正文旁边 |
-| 看完无法核对来源 | 重点内容可以返回原片对应位置 |
-| 生成后只能从头读 | 支持目录、搜索、书签、进度和个人笔记 |
-| 所有输出只是换格式 | HTML、PDF 和 Presentation 分别适配阅读、打印与演示 |
-
-## 从视频到笔记
-
-```mermaid
-flowchart LR
-    A[粘贴视频链接] --> B[提取内容与重要画面]
-    B --> C[重写为易读的学习笔记]
-    C --> D[配置图表、公式与关键画面]
-    D --> E{选择成品}
-    E --> F[HTML]
-    E --> G[PDF]
-    E --> H[Presentation]
-    F --> I[检查并保存到本机]
-    G --> I
-    H --> I
-```
-
-## 支持范围
-
-| 输入 | 支持情况 |
-| --- | --- |
-| Bilibili 视频、BV 号、稍后再看链接 | 主要支持路径 |
-| YouTube 视频链接 | 主要支持路径 |
-| 演讲稿、会议记录和长文本 | 支持 |
-| 文章、网页和 PDF | 支持，实际效果取决于原材料结构 |
-
-视频输入和 HTML 图文笔记是目前最成熟的组合。PDF、Presentation 和非视频输入也已纳入同一流程，但效果仍会受到来源质量与本机工具环境影响。
-
-## 安装到其他客户端
-
-### OpenAI Codex
-
-推荐使用上方 [30 秒上手](#30-秒发起第一次解读) 中的安装命令。如果安装器不可用，可以手动安装：
-
-```bash
-tmpdir="$(mktemp -d)"
-git clone --depth 1 https://github.com/cdy1206/video-study-pipeline.git "$tmpdir/repo"
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills/video-study-pipeline"
-cp -R "$tmpdir/repo/video-study-pipeline/." \
-  "${CODEX_HOME:-$HOME/.codex}/skills/video-study-pipeline/"
-```
-
-<details>
-<summary><b>Claude Code 安装方式</b></summary>
-
-```bash
-tmpdir="$(mktemp -d)"
-git clone --depth 1 https://github.com/cdy1206/video-study-pipeline.git "$tmpdir/repo"
-mkdir -p "$HOME/.claude/skills/video-study-pipeline"
-cp -R "$tmpdir/repo/video-study-pipeline/." \
-  "$HOME/.claude/skills/video-study-pipeline/"
-```
-
-安装后，在新会话中说明使用 `video-study-pipeline`，或尝试 `/video-study-pipeline`。
-
-</details>
-
-<details>
-<summary><b>Cursor 安装方式</b></summary>
-
-```bash
-tmpdir="$(mktemp -d)"
-git clone --depth 1 https://github.com/cdy1206/video-study-pipeline.git "$tmpdir/repo"
-mkdir -p "$HOME/.cursor/skills/video-study-pipeline"
-cp -R "$tmpdir/repo/video-study-pipeline/." \
-  "$HOME/.cursor/skills/video-study-pipeline/"
-```
-
-只在某个项目中使用时，也可以复制到：
-
-```text
-<project>/.cursor/skills/video-study-pipeline/
-```
-
-</details>
-
-<details>
-<summary><b>其他支持 Agent Skills 的工具</b></summary>
-
-将仓库中的 `video-study-pipeline/` 目录放入客户端规定的 Skill 目录。若客户端不支持自动发现 Skill，可以让 Agent 先读取 `video-study-pipeline/SKILL.md`，再按其中说明执行。不同客户端能够调用的本地工具可能不同。
-
-</details>
-
-### 更新
-
-安装器不会覆盖同名 Skill。更新前先做备份：
-
-```bash
-skill_dir="${CODEX_HOME:-$HOME/.codex}/skills/video-study-pipeline"
-mv "$skill_dir" "$skill_dir.backup.$(date +%Y%m%d-%H%M%S)"
-
-python3 \
-  "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
-  --repo cdy1206/video-study-pipeline \
-  --path video-study-pipeline \
-  --method git
-```
-
-## 运行要求
-
-最低要求：
-
-- Git
-- Python 3
-- 能运行 Agent Skills 的 AI 编程客户端
-
-根据视频来源和所选成品，运行时可能还会使用 `yt-dlp`、`ffmpeg`、Node.js 或 Chromium。缺少依赖时，Skill 会先说明需要安装什么；完整说明见 [使用说明](docs/quality-and-troubleshooting.md)。
-
-## 文件保存位置
-
-每个视频单独一个文件夹，文件名使用视频标题：
-
-```text
-~/Downloads/视频解读/
-└── <video-id>-<video-title>/
-    ├── <video-title>.html                 # 选择 HTML 时
-    ├── <video-title>.pdf                  # 选择 PDF 时
-    └── <video-title>-presentation.html    # 选择 Presentation 时
-```
-
-## 许可证
-
-本仓库由项目作者创作的代码和文档采用 [MIT License](LICENSE)，允许使用、修改、分发和商业使用，但需要保留版权声明和许可证文本。
-
-README 效果图中出现的第三方视频画面、封面、平台标识及其他源媒体不包含在 MIT 授权范围内，其相关权利仍归原权利人所有。
-
----
-
-如果它帮你消化了一条原本没时间看的长视频，欢迎 Star。遇到无法正常处理的视频，也可以提交 Issue，并附上视频链接、期望输出和实际结果。
+环境检查不登录平台。视频采集优先尝试匿名访问，浏览器登录态只在明确授权后使用。工作目录请放在仓库之外。提交前检查暂存清单，避免上传原始资料、凭据、下载报告、个人路径与生成的讲义。

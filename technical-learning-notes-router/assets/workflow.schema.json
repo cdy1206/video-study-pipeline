@@ -1,0 +1,33 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"知识重建工作记录 · 成稿复核",
+  "type":"object",
+  "required":["version","outputs","boundary","reader","question","sources","plan","readback","draft","deliveries"],
+  "properties":{
+    "version":{"const":1},
+    "outputs":{"type":"array","items":{"enum":["html","pdf","feishu","markdown","slides","replay"]},"minItems":1,"uniqueItems":true},
+    "reader":{"$ref":"#/$defs/text"},
+    "question":{"$ref":"#/$defs/text"},
+    "boundary":{"enum":["needed","source-only","extended"]},
+    "sources":{"type":"object","minProperties":1,"additionalProperties":{
+      "type":"object","required":["status","note"],
+      "properties":{"status":{"enum":["checked","excluded"]},"note":{"$ref":"#/$defs/text"}}}},
+    "plan":{"type":"array","minItems":1,"items":{
+      "type":"object","required":["heading","from","decision","reason","join"],
+      "properties":{
+        "heading":{"$ref":"#/$defs/text"},
+        "from":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/text"}},
+        "decision":{"enum":["keep","move","explain","derive","example","verify","unknown"]},
+        "reason":{"$ref":"#/$defs/text"},
+        "join":{"$ref":"#/$defs/text"},
+        "evidence":{"$ref":"#/$defs/text"}
+      },
+      "if":{"properties":{"decision":{"enum":["derive","example","verify"]}}},
+      "then":{"required":["evidence"]}
+    }},
+    "readback":{"$ref":"#/$defs/text"},
+    "draft":{"const":"deep_note.md"},
+    "deliveries":{"type":"object"}
+  },
+  "$defs":{"text":{"type":"string","pattern":"\\S"}}
+}

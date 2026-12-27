@@ -1,0 +1,42 @@
+:root{--ink:#172b43;--text:#273748;--link:#09648c}
+.page{grid-template-columns:minmax(168px,235px) minmax(0,790px)}
+body{line-height:1.9}
+main p,main li,td,th{overflow-wrap:anywhere}
+h1{font:700 clamp(1.9rem,3.24vw,2.92rem)/1.35 "Songti SC","Noto Serif CJK SC",serif}
+h2,h3,h4{break-after:avoid;scroll-margin-top:2em}
+h4{font-size:1.1em;line-height:1.55;color:#185185;margin:1.45em 0 .52em}
+h4+p{margin-top:.46em}
+aside{scrollbar-width:thin}
+aside nav>ul>li>ul{padding-left:0}
+aside details{border:0}
+nav a{display:block;border-left:2px solid #dee9ef;padding-left:10px}
+nav a:focus,nav a:hover{border-color:#09648c;color:#09648c}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
+pre{border-left:0;border:1px solid #d7e3ee;border-radius:6px;background:#f6f9fb}
+main>p:has(>math[display=block]){overflow-x:auto;padding:.25em 0}
+math{font-family:"STIX Two Math","Cambria Math",math}
+main .figure{margin:1.45em 0 .2em;break-after:avoid}
+main .figure-note{margin:.3em 0 1.2em;line-height:1.7;break-before:avoid}
+main .zoom{border:0;padding:0}
+main img{object-fit:contain;max-height:80vh}
+table{line-height:1.65;font-size:.91em}
+main li{margin:.3em 0}
+main>ol,main>ul{padding-left:1.65em}
+@media(max-width:650px){pre{padding:.8em;font-size:.88em}td,th{padding:.45em .33em}math[display=block]{font-size:.94em}main table{font-size:14px}}
+@media print{
+  @page{size:A4}
+  aside,dialog{display:none!important}
+  body{font-size:10.9pt;line-height:1.73;color:#152537}
+  main{width:100%} .page{max-width:none}
+  main img{width:100%;max-height:160mm}
+  h1{font-size:24pt}h2{font-size:17pt;margin-top:1.3em}
+  h3{font-size:14pt}h4{font-size:12pt}
+  pre{line-height:1.45;overflow:visible;font-size:9.6pt}
+  main>p:has(>math[display=block]){overflow:visible;break-inside:avoid}
+  p,li{widows:2;orphans:2} thead{display:table-header-group}
+  tr,blockquote,main .figure-note{break-inside:avoid}
+  a{text-decoration:none} table{font-size:9.7pt}
+  .zoom{display:block;width:100%;background:white}
+}
+
+main h5,main h6{font-size:1.02em;color:#28475e;break-after:avoid} nav a{overflow-wrap:anywhere}nav ul ul ul ul{padding-left:.44rem}

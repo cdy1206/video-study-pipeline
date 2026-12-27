@@ -1,0 +1,4 @@
+interface:
+  display_name: "知识重建"
+  short_description: "从视频、截图及文档提取证据，补足理解缺口，重组为教材式图文讲义"
+  default_prompt: "用 $technical-learning-notes-router 提取并核对材料，按需补充、理顺段落、参考实图，导出学习文章。"
