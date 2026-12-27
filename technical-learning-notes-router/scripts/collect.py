@@ -79,7 +79,7 @@ def collect_one(src,folder,info,opt,body):
                     info['warnings'].append("多帧图片，须逐帧补查")
         except OSError:
             pass
-        info.update(method="ocr+visual")
+        info.update(method="visual" if opt.no_ocr else "ocr+visual")
         text="" if opt.no_ocr else ocr(src,folder/"boxes.json")
         info["warnings"].append("须对照原图复核分栏、箭头、公式及低置信文字")
         add("原图 · 坐标从左上起算",text,src)
