@@ -27,3 +27,8 @@ acquired-*/
 **/deep_note.md
 **/workflow.json
 **/.ocr
+
+**/outline.json
+**/.work/
+**/examples/
+**/delivery-*/

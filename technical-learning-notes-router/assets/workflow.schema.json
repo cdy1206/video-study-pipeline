@@ -5,6 +5,7 @@
   "required":["version","outputs","boundary","reader","question","sources","plan","readback","draft","deliveries"],
   "properties":{
     "version":{"const":1},
+    "writing":{"enum":["article","other"]},
     "outputs":{"type":"array","items":{"enum":["html","pdf","feishu","markdown","slides","replay"]},"minItems":1,"uniqueItems":true},
     "reader":{"$ref":"#/$defs/text"},
     "question":{"$ref":"#/$defs/text"},
@@ -19,6 +20,8 @@
         "from":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/text"}},
         "decision":{"enum":["keep","move","explain","derive","example","verify","unknown"]},
         "reason":{"$ref":"#/$defs/text"},
+        "result":{"$ref":"#/$defs/text"},
+        "visuals":{"type":"array","items":{"$ref":"#/$defs/text"},"uniqueItems":true},
         "join":{"$ref":"#/$defs/text"},
         "evidence":{"$ref":"#/$defs/text"}
       },
@@ -29,5 +32,9 @@
     "draft":{"const":"deep_note.md"},
     "deliveries":{"type":"object"}
   },
+  "allOf":[{
+    "if":{"required":["writing"],"properties":{"writing":{"const":"article"}}},
+    "then":{"properties":{"plan":{"items":{"required":["result","visuals"]}}}}
+  }],
   "$defs":{"text":{"type":"string","pattern":"\\S"}}
 }

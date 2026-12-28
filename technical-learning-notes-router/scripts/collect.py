@@ -221,6 +221,7 @@ def main():
         print(label,info['kind'],len(info["anchors"]),info["status"],flush=True)
     save(job/"asset_manifest.json",{"asset_schema_version":"1","items":[]})
     save(job/"workflow.json",dict(version=1,outputs=o.outputs,boundary=o.boundary,reader="",question="",
+         writing="article" if set(o.outputs)&{"html","pdf","markdown","feishu"} else "other",
          sources={r['id']:dict(status=r["status"],note="") for r in raw},
          plan=[],readback="",draft="deep_note.md",deliveries={}))
     (job/".ocr").unlink(missing_ok=True)

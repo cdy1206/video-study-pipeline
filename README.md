@@ -1,6 +1,6 @@
 # Video Study Pipeline · 知识重建
 
-从视频、课件和笔记中提取带出处的材料，补足理解所需的前提，写成一篇可以连续阅读、随时回查的文章。
+从视频、课件和笔记中提取带出处的材料，补足理解所需的前提，按知识关系重新组织成可独立阅读的讲义。
 
 [知识重建入口](technical-learning-notes-router/SKILL.md) · [视频采集](video-study-pipeline/references/source-acquisition.md) · [工作流程](technical-learning-notes-router/references/workflow.md) · [MIT 许可](LICENSE)
 
@@ -11,6 +11,7 @@
 | 提取 | 分别读取视频、截图、文稿和演示文档 | 保留时间、物理页、段落或图像位置 |
 | 核对 | 检查字幕覆盖、识别错误、异议与版本差异 | 分清材料缺失和讲解省略 |
 | 判断 | 针对读者基础选择前移、解释、推导或核实 | [补充依据与边界](technical-learning-notes-router/references/editorial-review.md) |
+| 提纲 | 写清各节如何衔接、读者得到什么，以及图表要说明的差异 | [章节组织和讲解](technical-learning-notes-router/references/knowledge-reconstruction.md) |
 | 重建 | 组织章节、推理过程、图表和可复现的操作 | 一份正文与关联素材 |
 | 验收 | 核对证据，顺读段落，检查版面和链接 | [成稿检查](technical-learning-notes-router/references/quality-checklist.md) |
 | 交付 | 从同一份正文导出需要的格式 | 默认提供离线 HTML 和打印 PDF |
@@ -57,7 +58,13 @@ python3 -m playwright install chromium
 
 ## 工作目录与检查
 
-[工作目录协议](technical-learning-notes-router/references/workflow.md)说明了采集、写稿、检查和导出的命令。`workflow.json` 关联来源、读者问题、补充决定、衔接理由与成品版本。成稿结构由 [JSON Schema](technical-learning-notes-router/assets/workflow.schema.json) 校验。未填写的初始记录不能直接通过成稿检查。
+[工作目录协议](technical-learning-notes-router/references/workflow.md)说明了采集、写稿、检查和导出的命令。`workflow.json` 关联来源、读者问题、补充决定、衔接理由与成品版本。成稿结构由 [JSON Schema](technical-learning-notes-router/assets/workflow.schema.json) 校验。完整新讲义先核对提纲，再起草正文。已有工作记录仍可按原流程导出。
+
+1. 完成采集并核对证据，在工作记录中逐章、逐节填写 `plan`。用 `join` 说明各节关系，用 `result` 写明本节所得，`visuals` 记录可在图表中定位的文字或图片路径。
+2. 在正文创建前执行 `python3 technical-learning-notes-router/scripts/review.py "$job" --outline`。`job` 指向仓库外的工作目录。`outline.json` 保留初次和当前提纲。调整计划后重新检查。
+3. 完成底稿和通读记录，再执行 `python3 technical-learning-notes-router/scripts/review.py "$job"`。新讲义的导出器会复查标题顺序、提纲覆盖、图表定位、总结和附件。是否讲清知识关系、是否遗漏重要差异仍需逐段核读。
+
+阅读版使用小标题、分段、对比表和总结。原始定位保存在工作目录，外部补充的论据在正文中就近说明。局部编辑、纯格式转换和回看资料按任务要求处理。
 
 ```sh
 python3 video-study-pipeline/scripts/acquire_video.py --doctor --output ./work/doctor
